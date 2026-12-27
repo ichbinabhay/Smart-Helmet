@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Helmet Ignition Lock</title>
+<meta name="claude:search" content="Interactive bike-sharing safety demo: an animated bike and rider scene with an instrument cluster. Toggle helmet, strap, alcohol sensors, side stand, tilt, payment, battery and ignition to see the ready and warning lamps, alcohol lockout, start-delay ring, buzzer, fault code and event log respond. Resembles a motorcycle dashboard or digital logic circuit simulator.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff3de;--panel:#ffffff;--ink:#1c1b3a;--muted:#5d5a7a;--line:#e3dcf0;--tile:#faf6ff;--teal:#00a6b8;--pink:#ff4d9a;
+  --go:#0aa36b;--warn:#e5245b;--amber:#f08a00;--blue:#4b3fe0;--dim:#dcd5ec;
+  --scene:#8fd6ff;--ground:#3b2f6b;--frame:#2b2060;--rider:#ff7a1a;
+  --cl:#140d33;--cl2:#3a1d9a;--cl-ink:#ffffff;--cl-mute:#c4b9f0;--seg:#ffd23f;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1217;--panel:#161e26;--ink:#e7edf2;--muted:#93a4b3;--line:#2b3946;--tile:#1d2832;
+  --go:#34d39b;--warn:#ff5d61;--amber:#f2a93b;--blue:#7fadf0;--dim:#2a3540;
+  --scene:#16212b;--ground:#3a4a58;--frame:#c4d0da;--rider:#8fa2b3;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1217;--panel:#161e26;--ink:#e7edf2;--muted:#93a4b3;--line:#2b3946;--tile:#1d2832;
+  --go:#34d39b;--warn:#ff5d61;--amber:#f2a93b;--blue:#7fadf0;--dim:#2a3540;
+  --scene:#16212b;--ground:#3a4a58;--frame:#c4d0da;--rider:#8fa2b3;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(900px 520px at 8% -6%,color-mix(in srgb,var(--pink) 26%,transparent),transparent),radial-gradient(900px 520px at 100% 0,color-mix(in srgb,var(--teal) 26%,transparent),transparent),var(--bg);color:var(--ink);font:17px/1.45 "Barlow Semi Condensed","Arial Narrow",Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 44px}
+h1{font:700 clamp(32px,5.5vw,52px)/1.05 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 6px;background:linear-gradient(90deg,var(--blue),var(--pink),var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{margin:0 0 18px;color:var(--muted);max-width:64ch}
+.main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 8px 20px -10px color-mix(in srgb,var(--blue) 55%,transparent)}
+h2{font-size:19px;font-weight:600;margin:0 0 8px}
+fieldset{border:0;padding:0;margin:0 0 12px}
+legend{font-weight:700;color:var(--blue);padding:0;margin-bottom:6px;font-size:16px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tile{background:var(--tile);border:2px solid var(--line);border-radius:10px;padding:9px 10px;text-align:left;transition:border-color .15s,background .15s;min-height:62px}
+.tile b{display:block;font-weight:600;line-height:1.15}
+.tile span{font-size:14px;color:var(--muted)}
+.g0{--c:var(--teal)}.g1{--c:var(--pink)}.g2{--c:var(--amber)}.tiles .tile{border-color:color-mix(in srgb,var(--c) 40%,var(--line))}.tile:hover{transform:translateY(-2px)}.tile[aria-checked="true"]{border-color:var(--c);background:color-mix(in srgb,var(--c) 24%,var(--tile));box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
+.tile[data-bad="1"][aria-checked="true"]{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,var(--tile))}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{border:0;background:linear-gradient(90deg,var(--blue),var(--teal));color:#fff;font-weight:600;border-radius:999px;padding:7px 15px;font-size:15px;transition:transform .15s,filter .15s}
+.chip:hover{filter:brightness(1.12);transform:translateY(-2px)}.chip:nth-child(2){background:linear-gradient(90deg,#ff4d9a,#e5245b)}.chip:nth-child(3){background:linear-gradient(90deg,#ff7a1a,#f0b400)}.chip:nth-child(4){background:linear-gradient(90deg,#8a3ffc,#ff4d9a)}.chip:nth-child(5){background:#6b6590}
+.rst{width:100%;margin-top:4px;padding:12px;border-radius:12px;border:0;background:linear-gradient(90deg,var(--amber),var(--pink));color:#fff;font-weight:700}
+.rst:hover{filter:brightness(1.1)}
+.right{display:grid;gap:16px}
+.banner{border-radius:10px;padding:10px 14px;font-weight:600;font-size:18px;border:2px solid var(--line);margin-bottom:10px;transition:border-color .2s}
+.banner[data-k="go"]{border-color:var(--go);background:color-mix(in srgb,var(--go) 16%,transparent)}.banner[data-k="warn"]{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}.banner[data-k="idle"]{background:color-mix(in srgb,var(--blue) 10%,transparent)}
+.scene{width:100%;height:auto;display:block;border-radius:12px;background:linear-gradient(180deg,var(--scene),color-mix(in srgb,var(--pink) 30%,var(--scene)))}
+.scene .g{stroke:var(--ground)}
+.fr{stroke:var(--frame);fill:none;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.wh{stroke:var(--frame);fill:none;stroke-width:7}
+.sp{stroke:var(--frame);stroke-width:2}
+.rd{stroke:var(--rider);fill:none;stroke-width:12;stroke-linecap:round}
+.spin{transform-box:fill-box;transform-origin:center}
+.run .spin{animation:sp .7s linear infinite}.run .dash{animation:dsh .5s linear infinite}@keyframes dsh{to{stroke-dashoffset:-48}}.conf{position:fixed;top:-20px;width:10px;height:14px;border-radius:2px;z-index:99;pointer-events:none;animation:fall 1.8s ease-in forwards}@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.2}}
+@keyframes sp{to{transform:rotate(360deg)}}
+#bike{transform-origin:260px 282px;transition:transform .35s}
+.tilt{transform:rotate(-17deg)}
+#helmet,#strap,#breath,#head,#lamp,#tail{transition:opacity .25s}
+.cluster{background:linear-gradient(180deg,var(--cl2),var(--cl));color:var(--cl-ink);border-radius:14px;padding:14px;display:grid;grid-template-columns:150px 1fr;gap:14px}
+@media (max-width:520px){.cluster{grid-template-columns:1fr}}
+.ringbox{text-align:center}
+.ring{width:140px;height:140px;display:block;margin:0 auto}
+.ring circle{fill:none;stroke-width:11}
+.ring .bg{stroke:#2b3742}.ring .pg{stroke:url(#rg);stroke-linecap:round;transition:stroke-dashoffset .5s,stroke .2s}
+.ring text{fill:var(--cl-ink);font:700 44px "Barlow Condensed",sans-serif;text-anchor:middle}
+.cap{font-size:14px;color:var(--cl-mute)}
+.lamps{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}
+.lamp{background:rgba(255,255,255,.1);border-radius:8px;padding:8px 6px;text-align:center;font-size:14px;font-weight:500}
+.lamp i{display:block;width:22px;height:22px;border-radius:50%;margin:0 auto 4px;background:#33404b;transition:background .15s,box-shadow .15s}
+.lamp[data-on="1"].g i{background:#34d39b;box-shadow:0 0 14px #34d39b}
+.lamp[data-on="1"].r i{background:#ff5d61;box-shadow:0 0 14px #ff5d61}
+.lamp[data-on="1"].a i{background:#f2a93b;box-shadow:0 0 14px #f2a93b}
+.lamp[data-on="1"].b i{background:#6fa3f0;box-shadow:0 0 14px #6fa3f0}
+.fault{display:flex;align-items:center;gap:12px;margin-top:10px;background:rgba(255,255,255,.1);border-radius:8px;padding:8px 12px}
+.digit{font:700 54px/1 "Barlow Condensed",sans-serif;color:var(--seg);min-width:34px;text-align:center}
+.digit.off{color:#3b4650}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+@media (max-width:520px){.flow{grid-template-columns:repeat(2,1fr)}}
+.st{border:2px solid var(--line);border-radius:8px;padding:6px 8px;font-size:15px;transition:border-color .2s,background .2s}
+.st small{display:block;color:var(--muted);font-size:13px}
+.st[data-s="ok"]{border-color:var(--go);background:color-mix(in srgb,var(--go) 18%,transparent)}.st[data-s="bad"]{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 16%,transparent)}.st[data-s="hold"]{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 20%,transparent)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:700px){.two{grid-template-columns:1fr}}
+.sig{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:4px 12px;margin:0;padding:0;list-style:none}
+.sig li{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:2px 0}
+.sig b{min-width:22px;text-align:center;border-radius:4px;color:var(--muted)}
+.sig b[data-v="1"]{background:var(--blue);color:#fff}
+#log{margin:0;padding:0;list-style:none;max-height:190px;overflow:auto}
+#log li{padding:4px 0;border-bottom:1px solid var(--line);font-size:15px}
+#log time{color:var(--muted);margin-right:8px}
+.foot{color:var(--muted);font-size:15px;margin-top:16px;max-width:72ch}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Smart Helmet Ignition Lock</h1>
+  <p class="lede">A shared bike starts only when the rider wears a helmet, no alcohol is detected and the side stand is folded. Change the checks and watch the bike respond.</p>
+  <div class="main">
+    <section class="card" aria-label="Checks">
+      <div class="chips" role="group" aria-label="Example riders">
+        <button class="chip" data-p="good">Good rider</button>
+        <button class="chip" data-p="drunk">Alcohol detected</button>
+        <button class="chip" data-p="strap">Strap open</button>
+        <button class="chip" data-p="stand">Stand down</button>
+        <button class="chip" data-p="off">Clear all</button>
+      </div>
+      <div id="groups"></div>
+      <button class="rst" id="rst">Staff reset for alcohol lockout (RST)</button>
+    </section>
+    <div class="right">
+      <section class="card" aria-label="Bike">
+        <div class="banner" id="msg" data-k="idle" role="status"></div>
+        <svg class="scene" id="scene" viewBox="0 0 520 300" role="img" aria-label="Bike and rider that change with the sensor switches">
+          <circle cx="445" cy="52" r="30" fill="#ffd23f"/><circle cx="445" cy="52" r="42" fill="#ffd23f" opacity=".25"/><g fill="#fff" opacity=".85"><ellipse cx="90" cy="46" rx="38" ry="13"/><ellipse cx="118" cy="38" rx="26" ry="12"/><ellipse cx="300" cy="70" rx="34" ry="11"/></g><g fill="#7a5fd0" opacity=".45"><rect x="14" y="180" width="46" height="102"/><rect x="66" y="150" width="38" height="132"/><rect x="420" y="170" width="44" height="112"/><rect x="470" y="140" width="40" height="142"/></g><rect x="0" y="282" width="520" height="18" fill="#3b2f6b"/><line class="dash" x1="0" y1="291" x2="520" y2="291" stroke="#ffd23f" stroke-width="3" stroke-dasharray="26 22"/><line class="g" x1="0" y1="282" x2="520" y2="282" stroke-width="3"/>
+          <g id="bike">
+            <g id="wheels">
+              <g class="spin" id="w1"><circle class="wh" cx="130" cy="230" r="50"/><line class="sp" x1="130" y1="182" x2="130" y2="278"/><line class="sp" x1="82" y1="230" x2="178" y2="230"/><line class="sp" x1="96" y1="196" x2="164" y2="264"/><line class="sp" x1="164" y1="196" x2="96" y2="264"/></g>
+              <g class="spin" id="w2"><circle class="wh" cx="390" cy="230" r="50"/><line class="sp" x1="390" y1="182" x2="390" y2="278"/><line class="sp" x1="342" y1="230" x2="438" y2="230"/><line class="sp" x1="356" y1="196" x2="424" y2="264"/><line class="sp" x1="424" y1="196" x2="356" y2="264"/></g>
+            </g>
+            <polyline class="fr" points="130,230 210,160 330,160 390,230"/>
+            <polyline class="fr" points="210,160 260,230 130,230"/>
+            <polyline class="fr" points="330,160 355,118 392,112"/>
+            <line class="fr" x1="355" y1="118" x2="390" y2="230" stroke-width="5"/>
+            <line class="fr" x1="195" y1="150" x2="250" y2="150" stroke-width="10"/>
+            <line id="stand" class="fr" x1="255" y1="228" x2="235" y2="282" stroke-width="5"/>
+            <circle id="lamp" cx="402" cy="116" r="8" fill="#34d39b" opacity="0"/>
+            <circle id="tail" cx="112" cy="146" r="7" fill="#ff5d61" opacity="0"/>
+            <polyline class="rd" points="240,150 262,92 312,118 352,120"/>
+            <polyline class="rd" points="262,92 270,40" stroke-width="14"/>
+            <circle id="head" cx="274" cy="26" r="17" fill="var(--rider)"/>
+            <g id="helmet" opacity="0"><path d="M255 28 A19 19 0 0 1 293 28 L293 33 L255 33 Z" fill="var(--blue)"/><rect x="255" y="31" width="38" height="4" fill="#0b2a55"/></g>
+            <line id="strap" x1="262" y1="35" x2="270" y2="46" stroke="#f2a93b" stroke-width="3" opacity="0"/>
+            <g id="breath" opacity="0" fill="#f2a93b"><circle cx="304" cy="30" r="4"/><circle cx="318" cy="24" r="5"/><circle cx="334" cy="30" r="3.5"/></g>
+          </g>
+        </svg>
+      </section>
+      <section class="cluster" aria-label="Instrument cluster">
+        <div class="ringbox">
+          <svg class="ring" viewBox="0 0 140 140" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00e0c6"/><stop offset="1" stop-color="#ff4d9a"/></linearGradient></defs><circle class="bg" cx="70" cy="70" r="58"/><circle class="pg" id="pg" cx="70" cy="70" r="58" transform="rotate(-90 70 70)" stroke-dasharray="364.4" stroke-dashoffset="364.4"/><text id="cnt" x="70" y="86">0</text></svg>
+          <div class="cap" id="delaycap">Start delay</div>
+        </div>
+        <div>
+          <div class="lamps">
+            <div class="lamp g" id="l-go"><i></i>Ready</div>
+            <div class="lamp r" id="l-warn"><i></i>Warning</div>
+            <div class="lamp b" id="l-start"><i></i>Engine start</div>
+            <div class="lamp a" id="l-lock"><i></i>Alcohol lockout</div>
+            <div class="lamp r" id="l-buz"><i></i>Buzzer</div>
+          </div>
+          <div class="fault"><div class="digit off" id="code">–</div><div><div id="codecap">Fault code</div><div class="cap">3 alcohol, 2 helmet, 1 stand, 0 other</div></div></div>
+        </div>
+      </section>
+      <section class="card" aria-label="Logic stages">
+        <h2>Circuit stages</h2>
+        <div class="flow" id="flow"></div>
+      </section>
+      <div class="two">
+        <section class="card"><h2>Event log</h2><ul id="log"></ul></section>
+        <section class="card"><h2>Internal signals</h2><ul class="sig" id="sig"></ul></section>
+      </div>
+    </div>
+  </div>
+  <p class="foot">The logic matches the CircuitVerse circuit in the project report. The start delay counts 0 to 3 once per second while GO is on. START lights at count 3, and the 2-bit counter then wraps back to 0, as it does in the circuit.</p>
+</div>
+<script>
+const G=[["Key and account",[["I","🔑 Ignition on","Key switch",0],["P","💳 Paid and unlocked","App payment",0]]],
+["Rider",[["H1","⛑️ Helmet on head","Helmet sensor",0],["H2","🔗 Strap buckled","Strap sensor",0],["A1","🍺 Alcohol, sensor 1","Breath sample",1],["A2","🍺 Alcohol, sensor 2","Backup sensor",1]]],
+["Bike",[["S","🦵 Side stand folded","Stand switch",0],["U","📐 Bike upright","Tilt sensor",0],["B","🔋 Battery OK","Charge level",0],["M","💨 Bike moving","Motion sensor",0]]]];
+const st={I:0,H1:0,H2:0,A1:0,A2:0,S:0,U:0,P:0,B:0,M:0};
+let lock=0,count=0,rstPulse=0,prev={};
+const $=id=>document.getElementById(id);
+$("groups").innerHTML=G.map(([t,a],gi)=>`<fieldset><legend>${t}</legend><div class="tiles g${gi}">${a.map(([k,n,d,bad])=>`<button class="tile" role="switch" aria-checked="false" data-k="${k}" data-bad="${bad}"><b>${n}</b><span>${d}</span></button>`).join("")}</div></fieldset>`).join("");
+document.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{st[b.dataset.k]^=1;render()});
+const ALLOK={I:1,H1:1,H2:1,A1:0,A2:0,S:1,U:1,P:1,B:1,M:0};
+const PR={good:ALLOK,drunk:{...ALLOK,A2:1},strap:{...ALLOK,H2:0},stand:{...ALLOK,S:0},off:{I:0,H1:0,H2:0,A1:0,A2:0,S:0,U:0,P:0,B:0,M:0}};
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{Object.assign(st,PR[b.dataset.p]);render()});
+$("rst").onclick=()=>{rstPulse=1;render();rstPulse=0;render()};
+function logic(){
+  const HELM=st.H1&st.H2,ALC=st.A1|st.A2,SAFE=HELM&(ALC^1)&st.S&st.U,AUTH=st.P&st.B,SET=st.I&ALC;
+  if(SET)lock=1;else if(rstPulse)lock=0;
+  const GO=st.I&SAFE&AUTH&(lock^1),WARN=st.I&(GO^1);
+  if(!GO)count=0;
+  const DONE=count===3?1:0,START=GO&DONE,BUZ=WARN|(st.M&(HELM^1));
+  const code=ALC?3:(HELM?(st.S?0:1):2);
+  return{HELM,ALC,SAFE,AUTH,LOCK:lock,GO,WARN,DONE,START,BUZ,code};
+}
+function confetti(){const c=["#ff4d9a","#ffd23f","#00c2d1","#4b3fe0","#0aa36b","#ff7a1a"];for(let i=0;i<40;i++){const e=document.createElement("span");e.className="conf";e.style.left=Math.random()*100+"vw";e.style.background=c[i%6];e.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}}
+function note(t){const li=document.createElement("li"),n=new Date();li.innerHTML=`<time>${n.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"})}</time>${t}`;const l=$("log");l.prepend(li);while(l.children.length>8)l.lastChild.remove()}
+function render(){
+  const s=logic();
+  document.querySelectorAll(".tile").forEach(b=>b.setAttribute("aria-checked",st[b.dataset.k]?"true":"false"));
+  const on=(id,v)=>$(id).dataset.on=v?1:0;
+  on("l-go",s.GO);on("l-warn",s.WARN);on("l-start",s.START);on("l-lock",s.LOCK);on("l-buz",s.BUZ);
+  const c=$("code");
+  if(s.WARN){c.textContent=s.code;c.classList.remove("off");$("codecap").textContent=["Payment, battery or tilt","Side stand is down","Helmet or strap problem","Alcohol detected"][s.code]}
+  else{c.textContent="–";c.classList.add("off");$("codecap").textContent="No fault shown"}
+  $("cnt").textContent=count;
+  $("pg").style.strokeDashoffset=364.4*(1-(s.GO?count/3:0));
+  $("delaycap").textContent=!s.GO?"Start delay: waiting":(s.START?"Delay done":"Counting to 3");
+  const m=$("msg");
+  if(!st.I){m.dataset.k="idle";m.textContent="Ignition is off. Turn it on to begin."}
+  else if(s.START){m.dataset.k="go";m.textContent="Engine started. Ride safe."}
+  else if(s.GO){m.dataset.k="go";m.textContent="All checks passed. Starting in a moment."}
+  else{m.dataset.k="warn";m.textContent=s.LOCK&&!s.ALC?"Locked after alcohol was detected. Staff must press reset.":"Warning: a safety check has failed."}
+  // scene
+  const op=(id,v)=>$(id).style.opacity=v?1:0;
+  op("helmet",st.H1);op("strap",st.H1&&st.H2);op("breath",s.ALC);op("lamp",s.GO);op("tail",s.WARN);
+  $("stand").setAttribute("x2",st.S?"215":"235");$("stand").setAttribute("y2",st.S?"214":"282");
+  $("bike").classList.toggle("tilt",!st.U);
+  $("scene").classList.toggle("run",!!s.START);
+  // stages
+  const F=[["Checks",s.SAFE&&s.AUTH?"ok":(st.I?"bad":""),s.SAFE&&s.AUTH?"all pass":"a check fails"],
+   ["Lockout",s.LOCK?"hold":"ok",s.LOCK?"latched":"clear"],
+   ["Decision",s.GO?"ok":(s.WARN?"bad":""),s.GO?"GO":(s.WARN?"WARN":"idle")],
+   ["Delay",s.GO?"hold":"","count "+count],
+   ["Outputs",s.START?"ok":"",s.START?"START":"waiting"]];
+  $("flow").innerHTML=F.map(([n,k,t])=>`<div class="st" data-s="${k}">${n}<small>${t}</small></div>`).join("");
+  $("sig").innerHTML=[["HELM",s.HELM],["ALC",s.ALC],["SAFE",s.SAFE],["AUTH",s.AUTH],["LOCK",s.LOCK],["GO",s.GO],["WARN",s.WARN],["DONE",s.DONE],["START",s.START]].map(([n,v])=>`<li><span>${n}</span><b data-v="${v}">${v}</b></li>`).join("");
+  // log changes
+  if(prev.LOCK!==undefined){
+    if(s.LOCK&&!prev.LOCK)note("Alcohol detected, lockout latched");
+    if(!s.LOCK&&prev.LOCK)note("Staff reset, lockout cleared");
+    if(s.GO&&!prev.GO)note("All checks pass, ready");
+    if(s.WARN&&!prev.WARN)note("Warning, fault code "+s.code);
+    if(s.START&&!prev.START){note("Engine started 🎉");confetti()}
+    if(s.BUZ&&!prev.BUZ)note("Buzzer on");
+  }
+  prev={...s};
+}
+setInterval(()=>{if(logic().GO){count=(count+1)%4;render()}},1000);
+render();
+</script>
+</body>
+</html>
